@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0A0A0C">
+<meta name="color-scheme" content="dark">
+<title>아우디 서초전시장 · 실시간 재고·견적</title>
+<style>
+:root{
+  --bg:#0A0A0C; --bg2:#0D0D11; --card:#141418; --card2:#101014; --card3:#17171C;
+  --line:#232329; --line2:#2E2E37; --txt:#ECECEF; --txt2:#BFBFC7; --dim:#8E8E99; --dim2:#66666F;
+  --red:#BB0A30; --red2:#E01040; --silver:#C9CBD1; --rose:#F2A7B6;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --cond:"Barlow Condensed",var(--mono);
+  --sans:Pretendard,-apple-system,BlinkMacSystemFont,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --r:14px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--txt); font-family:var(--sans);
+  font-size:15px; line-height:1.5; letter-spacing:-.01em;
+  overscroll-behavior-y:none;
+  background-image:radial-gradient(120% 55% at 50% -12%,rgba(187,10,48,.20),transparent 68%);
+  background-repeat:no-repeat;
+}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+input,select{font:inherit;color:inherit}
+.app{max-width:720px;margin:0 auto;padding:0 0 calc(30px + env(safe-area-inset-bottom))}
+@media (min-width:760px){ .app{max-width:1000px} }
+
+/* ---------- header ---------- */
+.hd{position:relative;overflow:hidden;padding:calc(16px + env(safe-area-inset-top)) 16px 14px}
+.hd .mark{position:absolute;right:-46px;top:-6px;width:230px;opacity:.055;pointer-events:none}
+.hd .mark svg{display:block;width:100%;height:auto}
+.hd-top{position:relative;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.hd-id{display:flex;align-items:center;gap:12px;flex:1 1 auto;min-width:0}
+.rings{width:52px;height:24px;flex:0 0 52px;opacity:.95}
+.rings svg{display:block;width:100%;height:100%}
+.brand{font-family:var(--cond);font-size:12px;letter-spacing:.22em;color:var(--dim);text-transform:uppercase;line-height:1}
+.nm{font-size:18px;font-weight:700;letter-spacing:-.02em;margin-top:4px;line-height:1.2}
+.nm em{font-style:normal;font-weight:500;color:var(--txt2);font-size:14px;margin-left:4px}
+.shop{font-size:11.5px;color:var(--dim);margin-top:2px;letter-spacing:0}
+.call{
+  display:inline-flex;align-items:center;gap:7px;flex:0 0 auto;
+  border:1px solid rgba(187,10,48,.55);border-radius:999px;padding:9px 14px;font-size:13.5px;font-weight:700;
+  background:linear-gradient(180deg,rgba(187,10,48,.30),rgba(187,10,48,.12));color:#fff;
+  box-shadow:0 8px 20px -14px rgba(224,16,64,.9);
+}
+.call svg{width:14px;height:14px;opacity:.9}
+.call small{font-weight:500;font-size:11px;color:#E9AEB9;margin-left:1px}
+@media (max-width:479px){ .call{flex:1 1 100%;justify-content:center;padding:11px 14px} }
+.hd-meta{display:flex;align-items:center;gap:7px;margin-top:12px;font-size:11.5px;color:var(--dim)}
+.dot{width:6px;height:6px;border-radius:50%;background:#6FCF97;box-shadow:0 0 0 3px rgba(111,207,151,.14);flex:0 0 6px}
+.hd-meta .sep{margin:0 2px;color:#3A3A44}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.stat{background:linear-gradient(180deg,#151519,#0F0F13);border:1px solid var(--line);border-radius:12px;padding:9px 11px 10px}
+.stat .k{font-size:10.5px;color:var(--dim);letter-spacing:.02em;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat .v{margin-top:1px;font-size:19px;font-weight:700;display:block;line-height:1.15}
+.stat .v small{font-size:10.5px;font-weight:500;color:var(--dim);margin-left:2px;letter-spacing:0}
+.stat.hot{border-color:rgba(187,10,48,.5);background:linear-gradient(180deg,rgba(187,10,48,.20),rgba(187,10,48,.05))}
+.stat.hot .v{color:#fff}
+
+/* ---------- tabs ---------- */
+.tabs{position:sticky;top:0;z-index:20;display:flex;gap:4px;padding:8px 12px;
+  background:rgba(10,10,12,.93);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line)}
+.tab{flex:1;text-align:center;padding:9px 4px 8px;border-radius:10px;font-size:13.5px;font-weight:600;color:var(--dim);position:relative;white-space:nowrap}
+.tab.on{color:#fff;background:#17171D}
+.tab.on::after{content:"";position:absolute;left:50%;transform:translateX(-50%);bottom:3px;width:16px;height:2px;border-radius:2px;background:var(--red)}
+
+/* ---------- generic ---------- */
+main{padding:0 12px}
+.view{display:none;padding-top:14px}
+.view.on{display:block}
+.sec-t{display:flex;align-items:baseline;gap:8px;margin:16px 4px 10px}
+.sec-t:first-child{margin-top:2px}
+.sec-t h2{margin:0;font-size:11.5px;letter-spacing:.14em;color:var(--dim);font-weight:600;text-transform:uppercase;font-family:var(--cond)}
+.sec-t .n{margin-left:auto;font-size:12px;color:var(--dim2)}
+.scroller{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:2px 0 8px}
+.scroller::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border:1px solid var(--line2);border-radius:999px;padding:7px 12px;font-size:13px;color:var(--txt2);background:#121216;white-space:nowrap}
+.chip b{font-family:var(--mono);font-size:12px;color:var(--dim);font-weight:600;margin-left:4px}
+.chip.on{border-color:var(--red);background:rgba(187,10,48,.16);color:#fff}
+.chip.on b{color:var(--rose)}
+.rowline{display:flex;align-items:center;gap:10px;padding:0 4px;margin:2px 0 4px;flex-wrap:wrap}
+.toggle{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--dim)}
+.sw{width:34px;height:20px;border-radius:99px;background:#2A2A33;position:relative;transition:.16s;flex:0 0 34px}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#8A8A95;transition:.16s}
+.sw.on{background:rgba(187,10,48,.6)}
+.sw.on::after{left:16px;background:#fff}
+.sum{margin-left:auto;font-size:11.5px;color:var(--dim2);font-family:var(--mono)}
+.hint{font-size:10.5px;color:var(--dim2);line-height:1.6;margin:14px 4px 0}
+.empty{padding:26px 14px;text-align:center;color:var(--dim2);font-size:13px;border:1px dashed var(--line2);border-radius:var(--r);margin-top:10px}
+
+/* ---------- swatch ---------- */
+.sws{display:inline-block;width:16px;height:16px;border-radius:50%;border:1px solid rgba(255,255,255,.22);vertical-align:-3px;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.28)}
+.sws.tt{background-image:linear-gradient(135deg,var(--c) 0 50%,#0B0B0D 50% 100%),radial-gradient(circle at 32% 24%,rgba(255,255,255,.22),transparent 62%)}
+.sws.lg{width:54px;height:54px;border-radius:15px;vertical-align:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.35),0 6px 16px -10px rgba(0,0,0,.9);background-image:radial-gradient(circle at 32% 24%,rgba(255,255,255,.24),transparent 58%)}
+.sws.lg.tt{background-image:linear-gradient(135deg,var(--c) 0 50%,#0B0B0D 50% 100%),radial-gradient(circle at 32% 24%,rgba(255,255,255,.16),transparent 58%)}
+
+/* ---------- promotion banner ---------- */
+.promo{display:flex;align-items:center;gap:10px;background:linear-gradient(135deg,rgba(187,10,48,.26),rgba(187,10,48,.05));
+  border:1px solid rgba(187,10,48,.45);border-radius:12px;padding:11px 13px;margin:0 0 12px}
+.promo .pd{width:7px;height:7px;border-radius:50%;background:var(--red2);box-shadow:0 0 0 3px rgba(224,16,64,.18);flex:0 0 7px}
+.promo b{display:block;font-size:13px;font-weight:700;letter-spacing:-.02em}
+.promo span{display:block;font-size:11px;color:#E9AEB9;margin-top:2px}
+
+/* ---------- stock ---------- */
+.model{margin:18px 0 4px}
+.model-h{display:flex;align-items:baseline;gap:9px;padding:0 4px 8px;border-bottom:1px solid var(--line)}
+.model-h .m{font-family:var(--cond);font-size:23px;font-weight:600;letter-spacing:.02em;line-height:1}
+.model-h .mt{font-size:11.5px;color:var(--dim)}
+.model-h .mc{margin-left:auto;font-family:var(--mono);font-size:12px;color:var(--txt2)}
+.model-h .mc i{font-style:normal;color:var(--red2)}
+.trims{min-width:0}
+@media (min-width:820px){ .trims{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px} .trims .trim{margin-top:0} }
+.trim{position:relative;background:linear-gradient(180deg,#16161B,#111116);border:1px solid var(--line);border-radius:var(--r);margin-top:8px;overflow:hidden}
+.trim.on{border-color:#33333C;background:linear-gradient(180deg,#191920,#111116)}
+.trim.pr::before{content:"";position:absolute;inset:0 0 auto;height:2px;background:linear-gradient(90deg,var(--red2),rgba(187,10,48,.15) 70%,transparent)}
+.th{display:flex;align-items:flex-start;gap:10px;padding:13px 13px 0;width:100%;text-align:left}
+.tn{flex:1;min-width:0}
+.tt{font-size:14.5px;font-weight:600;line-height:1.34;letter-spacing:-.02em}
+.tags{display:flex;align-items:center;gap:5px;margin-top:6px;flex-wrap:wrap}
+.tag{font-family:var(--mono);font-size:10px;font-weight:600;color:var(--dim);border:1px solid var(--line2);background:#1B1B21;border-radius:4px;padding:1px 5px}
+.tag.hot{color:var(--rose);border-color:rgba(187,10,48,.45);background:rgba(187,10,48,.12)}
+.chev{flex:0 0 auto;color:var(--dim2);font-size:11px;line-height:1.8;transition:.18s}
+.trim.on .chev{transform:rotate(180deg);color:var(--txt2)}
+.price{display:flex;align-items:flex-end;gap:10px;padding:12px 13px 0}
+.pf{min-width:0}
+.pk{display:block;font-size:10px;color:var(--dim2);letter-spacing:.02em;white-space:nowrap}
+.pv{display:block;font-family:var(--mono);font-size:15px;font-weight:600;color:var(--dim);margin-top:1px;line-height:1.2;white-space:nowrap}
+.pv small{font-size:10px;font-weight:400;color:var(--dim2);margin-left:1px}
+.pf.est{margin-left:auto;text-align:right}
+.pf.est .pk{color:#C99AA4}
+.pf.est .pv{font-size:21px;font-weight:700;color:#fff;letter-spacing:-.03em}
+.pf.est .pv small{color:var(--txt2)}
+.pdiv{width:1px;height:26px;background:var(--line2);margin-bottom:2px;flex:0 0 1px}
+.pf.est .pv.ask{font-size:15px;color:var(--txt2);font-weight:600;letter-spacing:0}
+.dline{padding:7px 13px 0;font-size:11px;color:#D98C9C;line-height:1.45}
+.dline.mut{color:var(--dim2)}
+.tfoot{display:flex;align-items:center;gap:8px;padding:9px 13px 12px;font-size:11px;color:var(--dim);flex-wrap:wrap}
+.dots{display:inline-flex;gap:3px;align-items:center}
+.dots .sws{width:11px;height:11px;border-width:1px}
+.avb{display:inline-flex;align-items:center;gap:5px;color:#FF7A93;font-weight:600;font-family:var(--mono);font-size:11.5px}
+.avb i{width:5px;height:5px;border-radius:50%;background:#FF7A93;display:block}
+.avb.off{color:var(--dim2)}
+.avb.off i{background:var(--dim2)}
+.more{margin-left:auto;color:var(--txt2);font-size:11px;border:1px solid var(--line2);border-radius:6px;padding:2px 7px;background:#191920}
+.combos{border-top:1px dashed #2A2A33;background:#0C0C10}
+.crow{display:flex;align-items:center;gap:9px;padding:9px 13px;border-bottom:1px solid #17171D;font-size:12.5px}
+.crow:last-child{border-bottom:0}
+.crow .sws{flex:0 0 15px}
+.cn{flex:1;min-width:0;line-height:1.32;color:var(--txt)}
+.cn small{display:block;font-size:10.5px;color:var(--dim2);margin-top:1px}
+.cv{flex:0 0 auto;font-family:var(--mono);font-size:11px;color:#FF7A93;text-align:right;white-space:nowrap}
+.cv.off{color:var(--dim2)}
+.cq{flex:0 0 auto;border:1px solid var(--line2);border-radius:7px;padding:5px 9px;font-size:11.5px;color:var(--txt2);background:#1A1A21}
+.cq:hover{border-color:rgba(187,10,48,.5);color:#fff}
+.cfoot{padding:10px 13px 12px}
+.callin{display:block;width:100%;text-align:center;border-radius:10px;padding:11px;font-size:13px;font-weight:700;
+  background:linear-gradient(180deg,#D3123A,#BB0A30);color:#fff;border:1px solid #D3123A}
+.callin small{font-weight:500;opacity:.85;font-size:11px;margin-left:4px}
+
+/* ---------- colors ---------- */
+.cgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media (min-width:560px){ .cgrid{grid-template-columns:repeat(3,minmax(0,1fr))} }
+@media (min-width:900px){ .cgrid{grid-template-columns:repeat(4,minmax(0,1fr))} }
+.ccard{min-width:0;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;display:flex;flex-direction:column;gap:9px}
+.ccard .top{display:flex;align-items:center;gap:10px}
+.ccard .cn2{font-size:13px;font-weight:600;letter-spacing:-.02em;line-height:1.3}
+.ccard .en{font-size:10px;color:var(--dim2);line-height:1.35;margin-top:2px}
+.ccard .mdl{font-size:10.5px;color:var(--dim2);font-family:var(--mono);letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ccard .foot{display:flex;align-items:baseline;justify-content:space-between;gap:6px;font-size:11px;color:var(--dim);font-family:var(--mono);margin-top:auto;white-space:nowrap}
+.ccard .foot b{color:#FF7A93;font-weight:600}
+.ccard .foot span{color:var(--dim2);font-size:10px}
+
+/* ---------- quote ---------- */
+.qgrid{min-width:0}
+@media (min-width:900px){ .qgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.02fr);gap:14px;align-items:start} }
+.qcard{background:linear-gradient(180deg,#15151A,#0F0F13);border:1px solid var(--line2);border-radius:16px;padding:13px}
+.lbl{font-family:var(--cond);font-size:11px;letter-spacing:.14em;color:var(--dim);text-transform:uppercase;margin:0 0 7px}
+select.trsel{width:100%;appearance:none;background:#0C0C10 url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'><path d='M2 4l4 4 4-4' fill='none' stroke='%238E8E99' stroke-width='1.6'/></svg>") no-repeat right 12px center;
+  border:1px solid var(--line2);border-radius:10px;padding:11px 34px 11px 12px;font-size:12.5px;color:var(--txt);text-overflow:ellipsis}
+.qsel{display:flex;flex-wrap:wrap;gap:6px;margin-top:0}
+.cch{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);border-radius:999px;padding:5px 10px 5px 6px;font-size:11.5px;color:var(--txt2);background:#101014}
+.cch.on{border-color:var(--red);background:rgba(187,10,48,.15);color:#fff}
+.cch .sws{width:14px;height:14px}
+.costs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.df{display:block;background:#0C0C10;border:1px solid var(--line2);border-radius:10px;padding:8px 10px 9px}
+.df>span{display:block;font-size:10px;color:var(--dim);letter-spacing:.02em}
+.df .in{display:flex;align-items:baseline;gap:2px}
+.df input{width:100%;min-width:0;background:none;border:0;outline:0;color:#fff;font-family:var(--mono);font-size:15px;font-weight:600;padding:2px 0 0;text-align:right;-moz-appearance:textfield}
+.df input::-webkit-outer-spin-button,.df input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.df em{font-style:normal;font-size:10.5px;color:var(--dim2)}
+.df .fixed{display:block;font-family:var(--mono);font-size:15px;font-weight:600;color:var(--txt2);text-align:right;padding-top:2px}
+.df:focus-within{border-color:rgba(187,10,48,.7);background:#100B0E}
+.receipt{position:relative;background:#0B0B0E;border:1px solid var(--line2);border-radius:14px;padding:14px 14px 12px;margin-top:10px;overflow:hidden}
+.receipt::before{content:"";position:absolute;inset:0 0 auto;height:2px;background:linear-gradient(90deg,var(--red),#5A0618 60%,transparent)}
+.rh{display:flex;align-items:baseline;gap:8px;padding-bottom:10px;border-bottom:1px dashed #2A2A33}
+.rh .t{font-size:12px;font-weight:700;letter-spacing:.06em;font-family:var(--cond)}
+.rh .d{margin-left:auto;font-family:var(--mono);font-size:10.5px;color:var(--dim2)}
+.rsub{font-size:10.5px;color:var(--dim);margin-top:4px}
+.rveh{font-size:13px;font-weight:600;line-height:1.35;margin-top:9px}
+.rveh small{display:block;font-size:10.5px;color:var(--dim2);font-weight:400;margin-top:3px}
+.rline{display:flex;align-items:baseline;gap:8px;padding:6px 0;font-size:12.5px;color:var(--txt2)}
+.rline .v{margin-left:auto;font-family:var(--mono);font-size:13px;color:#fff;white-space:nowrap}
+.rline.minus .v{color:#FF7A93}
+.rline .sub{font-size:10px;color:var(--dim2);display:block}
+.rline.sum{border-top:1px dashed #2A2A33;margin-top:4px;padding-top:9px}
+.rline.sum .v{font-size:15px;font-weight:700}
+.rtotal{margin-top:9px;padding:11px 12px;border-radius:11px;background:linear-gradient(180deg,rgba(187,10,48,.22),rgba(187,10,48,.07));border:1px solid rgba(187,10,48,.4);
+  display:flex;align-items:center;gap:8px}
+.rtotal .k{font-size:12px;color:#F2C3CD;letter-spacing:.02em}
+.rtotal .v{margin-left:auto;font-family:var(--mono);font-size:20px;font-weight:700;letter-spacing:-.03em;color:#fff}
+.rtotal .v small{font-size:11px;font-weight:500;margin-left:1px}
+.notice{margin-top:10px;font-size:10.5px;color:#C99AA4;line-height:1.55;padding:9px 11px;border:1px dashed rgba(187,10,48,.35);border-radius:9px;background:rgba(187,10,48,.06)}
+.mbtn{display:flex;align-items:center;justify-content:center;gap:7px;text-align:center;border-radius:11px;padding:13px;font-size:13.5px;font-weight:700;margin-top:8px;
+  background:linear-gradient(180deg,#D3123A,#BB0A30);color:#fff;border:1px solid #D3123A;box-shadow:0 8px 22px -12px rgba(187,10,48,.95);width:100%}
+.mbtn svg{width:14px;height:14px}
+.mbtn.ghost{background:#15151A;border:1px solid var(--line2);color:var(--txt2);box-shadow:none;font-weight:600;margin-top:8px}
+.toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;
+  background:#fff;color:#0A0A0C;font-size:13px;font-weight:600;padding:10px 16px;border-radius:999px;pointer-events:none;transition:.22s;z-index:60;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+footer{padding:26px 16px 10px;text-align:center;font-size:10.5px;color:#4E4E58;line-height:1.8}
+footer a{color:#8E8E99}
+footer .fn{color:#8E8E99;font-size:11.5px;font-weight:600}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="hd">
+    <div class="mark" aria-hidden="true">
+      <svg viewBox="0 0 120 54" fill="none"><g stroke="#C9CBD1" stroke-width="1.4">
+        <circle cx="22" cy="27" r="19"/><circle cx="47" cy="27" r="19"/><circle cx="72" cy="27" r="19"/><circle cx="97" cy="27" r="19"/>
+      </g></svg>
+    </div>
+    <div class="hd-top">
+      <div class="hd-id">
+        <div class="rings" aria-hidden="true">
+          <svg viewBox="0 0 120 54" fill="none"><g stroke="#C9CBD1" stroke-width="3.2">
+            <circle cx="22" cy="27" r="19"/><circle cx="47" cy="27" r="19"/><circle cx="72" cy="27" r="19"/><circle cx="97" cy="27" r="19"/>
+          </g></svg>
+        </div>
+        <div style="min-width:0">
+          <div class="brand">KCC Autorium</div>
+          <div class="nm">정진규<em>대리</em></div>
+          <div class="shop">아우디 서초전시장</div>
+        </div>
+      </div>
+      <a class="call" href="tel:01067427178">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6.6 3h3l1.5 4.2-2 1.5a12.5 12.5 0 006.2 6.2l1.5-2L21 14.4v3A2.6 2.6 0 0118.4 20C10.5 20 4 13.5 4 5.6A2.6 2.6 0 016.6 3z"/></svg>
+        010-6742-7178<small>전화 상담</small>
+      </a>
+    </div>
+    <div class="hd-meta">
+      <span class="dot" aria-hidden="true"></span>
+      <span class="mono">2026.12.08</span> 기준 재고
+      <span class="sep">·</span>
+      <span>12월 프로모션 진행 중</span>
+    </div>
+    <div class="stats">
+      <div class="stat"><span class="k">전체 재고</span><span class="v mono" id="s-total">—<small>대</small></span></div>
+      <div class="stat hot"><span class="k">출고 가능</span><span class="v mono" id="s-avail">—<small>대</small></span></div>
+      <div class="stat"><span class="k">할인 적용 트림</span><span class="v mono" id="s-promo">—<small>개</small></span></div>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab on" data-v="stock" role="tab">재고·할인</button>
+    <button class="tab" data-v="color" role="tab">색상 가이드</button>
+    <button class="tab" data-v="quote" role="tab">현금 견적</button>
+  </nav>
+
+  <main>
+    <!-- ================= STOCK ================= -->
+    <section class="view on" id="v-stock">
+      <div class="promo">
+        <span class="pd" aria-hidden="true"></span>
+        <div>
+          <b>12월 재고차 특별 프로모션</b>
+          <span>12월 18일 출고 기준 · 조기 마감될 수 있습니다</span>
+        </div>
+      </div>
+      <div class="scroller" id="f-model"></div>
+      <div class="rowline">
+        <button class="toggle" id="only-avail" aria-pressed="true"><span class="sw on"></span>출고 가능만 보기</button>
+        <span class="sum" id="stock-sum"></span>
+      </div>
+      <div id="stock-list"></div>
+      <p class="hint">표시된 ‘할인 적용 예상가’는 12월 특별 프로모션(기본 할인 + 선납지원)을 반영한 금액입니다. 실제 출고 조건은 색상·재고·금융 조건에 따라 달라질 수 있으며, 정확한 금액은 상담으로 확인해 주세요.</p>
+    </section>
+
+    <!-- ================= COLOR ================= -->
+    <section class="view" id="v-color">
+      <div class="scroller" id="f-color">
+        <button class="chip on" data-c="ext">외장 색상 <b id="ext-n"></b></button>
+        <button class="chip" data-c="int">내장 색상 <b id="int-n"></b></button>
+      </div>
+      <div class="sec-t"><h2 id="color-title">Exterior</h2><span class="n" id="color-sum"></span></div>
+      <div class="cgrid" id="color-list"></div>
+      <p class="hint">화면의 색은 실제 도장·가죽 색감과 차이가 있을 수 있습니다. 두 색으로 나뉜 스와치는 바디 컬러 + 브릴리언트 블랙 루프의 투톤입니다. 아래 숫자는 2026.12.08 기준 해당 색상의 출고 가능 대수입니다.</p>
+    </section>
+
+    <!-- ================= QUOTE ================= -->
+    <section class="view" id="v-quote">
+      <div class="qgrid">
+        <div>
+          <div class="qcard">
+            <p class="lbl">차종 · 트림</p>
+            <select class="trsel" id="q-trim" aria-label="차종과 트림 선택"></select>
+            <p class="lbl" style="margin-top:13px">색상 <span style="text-transform:none;letter-spacing:0;color:#66666F;font-family:var(--sans)">선택하지 않아도 됩니다</span></p>
+            <div class="qsel" id="q-colors"></div>
+          </div>
+          <div class="costs">
+            <div class="df"><span>취득세 (예상)</span><span class="fixed">7%</span></div>
+            <label class="df"><span>부대비용 · 공채</span><span class="in"><input type="number" id="c-fee" value="0" step="10" min="0" inputmode="numeric" aria-label="부대비용 만원 단위"><em>만</em></span></label>
+          </div>
+        </div>
+        <div>
+          <div class="receipt" id="receipt"></div>
+          <div class="notice">12월 프로모션은 <b>12월 18일 출고 기준</b>이며 조기 마감될 수 있습니다.</div>
+          <a class="mbtn" href="tel:01067427178">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6.6 3h3l1.5 4.2-2 1.5a12.5 12.5 0 006.2 6.2l1.5-2L21 14.4v3A2.6 2.6 0 0118.4 20C10.5 20 4 13.5 4 5.6A2.6 2.6 0 016.6 3z"/></svg>
+            전화 상담하기 · 010-6742-7178
+          </a>
+          <button class="mbtn ghost" id="copy-quote">견적 내용 복사 · 확인</button>
+          <p class="hint">취득세는 최종 차량가의 7%로 계산한 예상치이고, 부대비용(공채·등록 등)은 등록 지역과 조건에 따라 달라 직접 입력하실 수 있습니다. 실제 출고 금액은 재고·색상·금융 조건에 따라 달라집니다.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="fn">KCC오토리움 아우디 서초전시장 · 정진규 대리</div>
+    <a href="tel:01067427178">010-6742-7178</a> · 서울 서초구 반포대로 81 1층<br>
+    재고·가격은 2026.12.08 기준이며 사전 예고 없이 변동될 수 있습니다.
+  </footer>
+</div>
+<div class="toast" id="toast">복사되었습니다</div>
+
+<script>
+const P = {"asOf":"2026-12-08","totals":{"cars":170,"avail":137},"models":[{"code":"A3","avail":11,"total":11},{"code":"A5","avail":2,"total":4},{"code":"A6","avail":97,"total":117},{"code":"A6 e-tron","avail":1,"total":1},{"code":"A8","avail":2,"total":2},{"code":"Q3","avail":9,"total":17},{"code":"Q5","avail":5,"total":7},{"code":"Q7","avail":3,"total":4},{"code":"Q8","avail":4,"total":4},{"code":"RSQ8","avail":3,"total":3}],"trims":[{"id":"t01","m":"A3","name":"40 TFSI NP","rate":"5.0","price":47800000,"avail":1,"assigned":0,"disc":null,"groups":[{"e":"e11","i":"i11","n":1,"avail":1}]},{"id":"t02","m":"A3","name":"40 TFSI Premium NP","rate":"5.0","price":52100000,"avail":10,"assigned":0,"disc":{"b":900,"p":0},"groups":[{"e":"e02","i":"i02","n":4,"avail":4},{"e":"e05","i":"i02","n":4,"avail":4},{"e":"e03","i":"i02","n":2,"avail":2}]},{"id":"t03","m":"A5","name":"40 TFSI Advanced HEAD-UP","rate":"5.0","price":61460000,"avail":1,"assigned":0,"disc":null,"groups":[{"e":"e03","i":"i05","n":1,"avail":1}]},{"id":"t04","m":"A5","name":"40 TFSI S-line","rate":"5.0","price":65900000,"avail":0,"assigned":2,"disc":{"b":950,"p":300},"groups":[{"e":"e03","i":"i03","n":1,"avail":0},{"e":"e09","i":"i05","n":1,"avail":0}]},{"id":"t05","m":"A5","name":"40 TFSI S-line (IP)","rate":"5.0","price":66310000,"avail":1,"assigned":0,"disc":{"b":950,"p":300},"groups":[{"e":"e09","i":"i06","n":1,"avail":1}]},{"id":"t06","m":"A6","name":"40 TDI qu. S-line DISPLAY","rate":"5.0","price":84680000,"avail":1,"assigned":0,"disc":null,"groups":[{"e":"e01","i":"i01","n":1,"avail":1}]},{"id":"t07","m":"A6","name":"40 TFSI Advanced","rate":"5.0","price":68800000,"avail":5,"assigned":1,"disc":{"b":830,"p":300},"groups":[{"e":"e01","i":"i03","n":3,"avail":3},{"e":"e01","i":"i05","n":1,"avail":1},{"e":"e06","i":"i03","n":1,"avail":1},{"e":"e02","i":"i05","n":1,"avail":0}]},{"id":"t08","m":"A6","name":"40 TFSI Advanced (IP)","rate":"5.0","price":69330000,"avail":1,"assigned":0,"disc":{"b":830,"p":300},"groups":[{"e":"e01","i":"i06","n":1,"avail":1}]},{"id":"t09","m":"A6","name":"40 TFSI Advanced DISPLAY","rate":"3.5","price":69090000,"avail":0,"assigned":1,"disc":{"b":830,"p":300},"groups":[{"e":"e06","i":"i05","n":1,"avail":0}]},{"id":"t10","m":"A6","name":"40 TFSI Advanced DISPLAY","rate":"5.0","price":70280000,"avail":2,"assigned":1,"disc":{"b":830,"p":300},"groups":[{"e":"e01","i":"i05","n":2,"avail":2},{"e":"e06","i":"i05","n":1,"avail":0}]},{"id":"t11","m":"A6","name":"40 TFSI Advanced DISPLAY (IP)","rate":"5.0","price":70810000,"avail":0,"assigned":3,"disc":{"b":830,"p":300},"groups":[{"e":"e02","i":"i06","n":2,"avail":0},{"e":"e01","i":"i06","n":1,"avail":0}]},{"id":"t12","m":"A6","name":"40 TFSI Comfort","rate":"3.5","price":65190000,"avail":5,"assigned":1,"disc":{"b":830,"p":300},"groups":[{"e":"e01","i":"i03","n":4,"avail":3},{"e":"e02","i":"i03","n":1,"avail":1},{"e":"e06","i":"i03","n":1,"avail":1}]},{"id":"t13","m":"A6","name":"40 TFSI S-line","rate":"5.0","price":73300000,"avail":0,"assigned":2,"disc":{"b":1001,"p":300},"groups":[{"e":"e02","i":"i01","n":1,"avail":0},{"e":"e04","i":"i01","n":1,"avail":0}]},{"id":"t14","m":"A6","name":"40 TFSI S-line DISPLAY","rate":"3.5","price":73510000,"avail":5,"assigned":2,"disc":{"b":1001,"p":300},"groups":[{"e":"e01","i":"i01","n":7,"avail":5}]},{"id":"t15","m":"A6","name":"40 TFSI S-line DISPLAY","rate":"5.0","price":74780000,"avail":10,"assigned":0,"disc":{"b":1001,"p":300},"groups":[{"e":"e01","i":"i01","n":6,"avail":6},{"e":"e02","i":"i01","n":4,"avail":4}]},{"id":"t16","m":"A6","name":"45 TFSI qu. S-line BLACK EDITION","rate":"","price":94900000,"avail":0,"assigned":1,"disc":{"b":1451,"p":300},"groups":[{"e":"e01","i":"i01","n":1,"avail":0}]},{"id":"t17","m":"A6","name":"45 TFSI qu. S-line DISPLAY","rate":"3.5","price":86860000,"avail":53,"assigned":5,"disc":{"b":1451,"p":300},"groups":[{"e":"e01","i":"i01","n":37,"avail":37},{"e":"e02","i":"i01","n":11,"avail":9},{"e":"e04","i":"i01","n":8,"avail":5},{"e":"e08","i":"i01","n":2,"avail":2}]},{"id":"t18","m":"A6","name":"45 TFSI qu. S-line DISPLAY","rate":"5.0","price":88380000,"avail":6,"assigned":0,"disc":{"b":1451,"p":300},"groups":[{"e":"e02","i":"i01","n":3,"avail":3},{"e":"e01","i":"i01","n":2,"avail":2},{"e":"e04","i":"i01","n":1,"avail":1}]},{"id":"t19","m":"A6","name":"45 TFSI qu. S-line DISPLAY (9WA2)","rate":"3.5","price":88070000,"avail":3,"assigned":0,"disc":{"b":1451,"p":300},"groups":[{"e":"e07","i":"i01","n":3,"avail":3}]},{"id":"t20","m":"A6","name":"55 TFSI qu. S-line","rate":"3.5","price":97180000,"avail":1,"assigned":1,"disc":{"b":1228,"p":0},"groups":[{"e":"e04","i":"i01","n":2,"avail":1}]},{"id":"t21","m":"A6","name":"55 TFSI qu. S-line","rate":"5.0","price":98900000,"avail":5,"assigned":2,"disc":{"b":1228,"p":0},"groups":[{"e":"e01","i":"i01","n":3,"avail":3},{"e":"e04","i":"i01","n":3,"avail":2},{"e":"e13","i":"i01","n":1,"avail":0}]},{"id":"t22","m":"A6 e-tron","name":"performance S-line+","rate":"5.0","price":113900000,"avail":1,"assigned":0,"disc":null,"groups":[{"e":"e03","i":"i01","n":1,"avail":1}]},{"id":"t23","m":"A8","name":"55 TFSI LWB qu. Premium","rate":"5.0","price":168300000,"avail":2,"assigned":0,"disc":{"b":4200,"p":0},"groups":[{"e":"e02","i":"i12","n":1,"avail":1},{"e":"e12","i":"i13","n":1,"avail":1}]},{"id":"t24","m":"Q3","name":"Sportback TFSI qu. 190kW S-line 42T","rate":"3.5","price":67670000,"avail":3,"assigned":0,"disc":{"b":800,"p":200},"groups":[{"e":"e02","i":"i04","n":2,"avail":2},{"e":"e03","i":"i04","n":1,"avail":1}]},{"id":"t25","m":"Q3","name":"TFSI qu. 190kW Advanced","rate":"3.5","price":60800000,"avail":0,"assigned":2,"disc":{"b":800,"p":200},"groups":[{"e":"e03","i":"i10","n":1,"avail":0},{"e":"e14","i":"i10","n":1,"avail":0}]},{"id":"t26","m":"Q3","name":"TFSI qu. 190kW Advanced (JI)","rate":"3.5","price":61180000,"avail":0,"assigned":1,"disc":{"b":800,"p":200},"groups":[{"e":"e03","i":"i09","n":1,"avail":0}]},{"id":"t27","m":"Q3","name":"TFSI qu. 190kW Advanced","rate":"5.0","price":62290000,"avail":0,"assigned":1,"disc":{"b":800,"p":200},"groups":[{"e":"e02","i":"i09","n":1,"avail":0}]},{"id":"t28","m":"Q3","name":"TFSI qu. 190kW S-line","rate":"3.5","price":63740000,"avail":2,"assigned":1,"disc":{"b":800,"p":200},"groups":[{"e":"e02","i":"i04","n":2,"avail":2},{"e":"e05","i":"i04","n":1,"avail":0}]},{"id":"t29","m":"Q3","name":"TFSI qu. 190kW S-line BLACK EDITION","rate":"3.5","price":64720000,"avail":2,"assigned":3,"disc":{"b":800,"p":200},"groups":[{"e":"e05","i":"i04","n":2,"avail":1},{"e":"e03","i":"i04","n":1,"avail":1},{"e":"e02","i":"i04","n":2,"avail":0}]},{"id":"t30","m":"Q3","name":"TFSI qu. 190kW S-line BLACK EDITION","rate":"5.0","price":65900000,"avail":2,"assigned":0,"disc":{"b":800,"p":200},"groups":[{"e":"e03","i":"i04","n":2,"avail":2}]},{"id":"t31","m":"Q5","name":"40 TFSI qu. Advanced HEAD-UP","rate":"5.0","price":71580000,"avail":1,"assigned":0,"disc":null,"groups":[{"e":"e03","i":"i03","n":1,"avail":1}]},{"id":"t32","m":"Q5","name":"40 TFSI qu. Advanced HEAD-UP","rate":"3.5","price":70780000,"avail":1,"assigned":0,"disc":null,"groups":[{"e":"e02","i":"i08","n":1,"avail":1}]},{"id":"t33","m":"Q5","name":"40 TFSI qu. S-line","rate":"5.0","price":77900000,"avail":0,"assigned":1,"disc":{"b":1000,"p":0},"groups":[{"e":"e02","i":"i05","n":1,"avail":0}]},{"id":"t34","m":"Q5","name":"40 TFSI qu. S-line DISPLAY+21W","rate":"5.0","price":81070000,"avail":0,"assigned":1,"disc":{"b":1000,"p":0},"groups":[{"e":"e03","i":"i08","n":1,"avail":0}]},{"id":"t35","m":"Q5","name":"Sportback 40 TFSI qu. Advanced HEAD-UP","rate":"3.5","price":73290000,"avail":1,"assigned":0,"disc":null,"groups":[{"e":"e03","i":"i05","n":1,"avail":1}]},{"id":"t36","m":"Q5","name":"Sportback 40 TFSI qu. S-line DISPLAY+21W","rate":"5.0","price":83630000,"avail":1,"assigned":0,"disc":{"b":1000,"p":0},"groups":[{"e":"e03","i":"i03","n":1,"avail":1}]},{"id":"t37","m":"Q5","name":"Sportback 40 TFSI qu. S-line DISPLAY+21W (OV)","rate":"5.0","price":84070000,"avail":1,"assigned":0,"disc":{"b":1000,"p":0},"groups":[{"e":"e03","i":"i08","n":1,"avail":1}]},{"id":"t38","m":"Q7","name":"55 TFSI qu. Premium","rate":"3.5","price":124520000,"avail":3,"assigned":1,"disc":{"b":2200,"p":0},"groups":[{"e":"e05","i":"i02","n":2,"avail":2},{"e":"e03","i":"i02","n":2,"avail":1}]},{"id":"t39","m":"Q8","name":"50 TDI qu. Premium","rate":"3.5","price":127620000,"avail":1,"assigned":0,"disc":{"b":1200,"p":0},"groups":[{"e":"e03","i":"i02","n":1,"avail":1}]},{"id":"t40","m":"Q8","name":"55 TFSI qu. Premium","rate":"5.0","price":132500000,"avail":3,"assigned":0,"disc":{"b":1800,"p":0},"groups":[{"e":"e03","i":"i02","n":3,"avail":3}]},{"id":"t41","m":"RSQ8","name":"performance","rate":"3.5","price":196920000,"avail":3,"assigned":0,"disc":{"b":1300,"p":0},"groups":[{"e":"e02","i":"i07","n":1,"avail":1},{"e":"e03","i":"i07","n":1,"avail":1},{"e":"e10","i":"i07","n":1,"avail":1}]}],"ext":{"e11":{"ko":"맨해튼 그레이","en":"Manhattan grey, metallic","hex":"#4b4d50","tt":false,"n":1,"avail":1,"models":["A3"]},"e02":{"ko":"미토스 블랙","en":"Mythos Black, metallic","hex":"#16171b","tt":false,"n":38,"avail":28,"models":["A3","A6","A8","Q3","Q5","RSQ8"]},"e05":{"ko":"데이토나 그레이 펄","en":"Daytona Grey, pearl effect","hex":"#565b60","tt":false,"n":9,"avail":7,"models":["A3","Q3","Q7"]},"e03":{"ko":"글레이셔 화이트","en":"Glacier White, metallic","hex":"#e6e8ea","tt":false,"n":23,"avail":18,"models":["A3","A5","A6 e-tron","Q3","Q5","Q7","Q8","RSQ8"]},"e09":{"ko":"피머먼트 블루","en":"Firmament Blue Metallic","hex":"#2a5570","tt":false,"n":2,"avail":1,"models":["A5"]},"e01":{"ko":"글레이셔 화이트 + 블랙 루프","en":"Glacier White Metallic / Brilliant Black","hex":"#e6e8ea","tt":true,"n":69,"avail":64,"models":["A6"]},"e06":{"ko":"크로노스 그레이 + 블랙 루프","en":"Chronos Gray Metallic / Brilliant Black","hex":"#6f7277","tt":true,"n":4,"avail":2,"models":["A6"]},"e04":{"ko":"데이토나 그레이 + 블랙 루프","en":"Daytona Gray Pearl / Brilliant Black","hex":"#565b60","tt":true,"n":15,"avail":9,"models":["A6"]},"e08":{"ko":"미드나이트 그린 + 블랙 루프","en":"Midnight Green Metallic / Brilliant Black","hex":"#173a30","tt":true,"n":2,"avail":2,"models":["A6"]},"e07":{"ko":"아스카리 블루 + 블랙 루프","en":"Ascari Blue Metallic / Brilliant Black","hex":"#1d4b8f","tt":true,"n":3,"avail":3,"models":["A6"]},"e13":{"ko":"피머먼트 블루 + 블랙 루프","en":"Firmament Blue Metallic / Brilliant Black","hex":"#2a5570","tt":true,"n":1,"avail":0,"models":["A6"]},"e12":{"ko":"세브링 블랙 크리스탈","en":"Sebring Black, crystal effect","hex":"#0f1012","tt":false,"n":1,"avail":1,"models":["A8"]},"e14":{"ko":"탐보라 그레이","en":"Tambora Gray Metallic","hex":"#54565a","tt":false,"n":1,"avail":0,"models":["Q3"]},"e10":{"ko":"새틀라이트 실버","en":"Satellite Silver, metallic","hex":"#b7babd","tt":false,"n":1,"avail":1,"models":["RSQ8"]}},"int":{"i11":{"ko":"파치먼트 베이지","en":"Parchment Beige","hex":"#e0d6c3","tt":false,"n":1,"avail":1,"models":["A3"]},"i02":{"ko":"블랙 / 록 그레이","en":"Black / Rock Grey","hex":"#22242a","tt":false,"n":18,"avail":17,"models":["A3","Q7","Q8"]},"i05":{"ko":"펄 베이지","en":"Pearl Beige","hex":"#d8c9ae","tt":false,"n":10,"avail":5,"models":["A5","A6","Q5"]},"i03":{"ko":"블랙 / 록 그레이","en":"Black / Rock Grey","hex":"#101114","tt":false,"n":13,"avail":11,"models":["A5","A6","Q5"]},"i06":{"ko":"넛메그 브라운","en":"Nutmeg Brown","hex":"#7b5136","tt":false,"n":5,"avail":2,"models":["A5","A6"]},"i01":{"ko":"블랙","en":"Black","hex":"#17181c","tt":false,"n":98,"avail":85,"models":["A6","A6 e-tron"]},"i13":{"ko":"코냑 브라운","en":"Cognac Brown","hex":"#905a2f","tt":false,"n":1,"avail":1,"models":["A8"]},"i12":{"ko":"블랙","en":"Black","hex":"#17181c","tt":false,"n":1,"avail":1,"models":["A8"]},"i04":{"ko":"블랙","en":"Black","hex":"#17181c","tt":false,"n":13,"avail":9,"models":["Q3"]},"i10":{"ko":"베이지","en":"Beige","hex":"#cdb894","tt":false,"n":2,"avail":0,"models":["Q3"]},"i09":{"ko":"브라운","en":"Brown","hex":"#6b4a33","tt":false,"n":2,"avail":0,"models":["Q3"]},"i08":{"ko":"무리요 브라운","en":"Murillo Brown","hex":"#5e4033","tt":false,"n":3,"avail":2,"models":["Q5"]},"i07":{"ko":"블랙-레드","en":"Black-red","hex":"#3a1418","tt":false,"n":3,"avail":3,"models":["RSQ8"]}}};
+
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const won = n => Math.round(n).toLocaleString('ko-KR');
+const man = n => (n / 10000).toLocaleString('ko-KR', { maximumFractionDigits: 1 });
+const TR = {};
+P.trims.forEach(t => { TR[t.id] = t; });
+const EX = P.ext, IN = P.int;
+
+/* ---------- helpers ---------- */
+function sws(k, cls, table) {
+  const c = (table || EX)[k];
+  if (!c) return '';
+  return '<span class="sws' + (c.tt ? ' tt' : '') + (cls ? ' ' + cls : '') + '" style="--c:' + c.hex + '"></span>';
+}
+const PROMO = P.trims.filter(t => t.disc);
+const promoTotal = t => t.disc ? (t.disc.b + t.disc.p) * 10000 : 0;
+
+/* ---------- tabs ---------- */
+function show(v) {
+  $$('.tab').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  $$('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
+  window.scrollTo(0, 0);
+}
+$$('.tab').forEach(b => b.onclick = () => show(b.dataset.v));
+
+/* ---------- header ---------- */
+$('#s-total').innerHTML = won(P.totals.cars) + '<small>대</small>';
+$('#s-avail').innerHTML = won(P.totals.avail) + '<small>대</small>';
+$('#s-promo').innerHTML = PROMO.length + '<small>개</small>';
+
+/* ---------- stock ---------- */
+const F = { model: 'all', avail: true };
+const OPEN = new Set();
+
+function countModel(code) {
+  let n = 0;
+  P.trims.forEach(t => {
+    if (code !== 'all' && t.m !== code) return;
+    n += F.avail ? t.avail : t.avail + t.assigned;
+  });
+  return n;
+}
+function renderModelChips() {
+  const wrap = $('#f-model');
+  wrap.innerHTML = '<button class="chip' + (F.model === 'all' ? ' on' : '') + '" data-m="all">전체<b>' + countModel('all') + '</b></button>' +
+    P.models.map(m => '<button class="chip' + (F.model === m.code ? ' on' : '') + '" data-m="' + m.code + '">' + m.code + '<b>' + countModel(m.code) + '</b></button>').join('');
+  $$('button', wrap).forEach(b => b.onclick = () => { F.model = b.dataset.m; renderModelChips(); renderStock(); });
+}
+
+function trimCard(t) {
+  const d = t.disc, tot = promoTotal(t), est = t.price - tot;
+  const grp = F.avail ? t.groups.filter(g => g.avail > 0) : t.groups;
+  if (!grp.length) return '';
+  const seen = {}, dots = [];
+  grp.forEach(g => { if (!seen[g.e]) { seen[g.e] = 1; if (dots.length < 6) dots.push(g.e); } });
+  const avb = F.avail ? grp.reduce((a, g) => a + g.avail, 0) : t.avail;
+  const wait = t.assigned;
+  const open = OPEN.has(t.id);
+
+  let out = '<article class="trim' + (d ? ' pr' : '') + (open ? ' on' : '') + '" data-id="' + t.id + '">' +
+    '<button class="th"><div class="tn"><div class="tt">' + t.name + '</div>' +
+    '<div class="tags">' + (t.rate ? '<span class="tag">개소세 ' + t.rate + '%</span>' : '') +
+    (d ? '<span class="tag hot">12월 할인 ' + man(tot) + '만</span>' : '<span class="tag">별도 문의</span>') + '</div></div>' +
+    '<span class="chev" aria-hidden="true">▼</span></button>' +
+    '<div class="price"><div class="pf"><span class="pk">공식 차량가</span><span class="pv mono">' + man(t.price) + '<small>만원</small></span></div>' +
+    '<div class="pdiv"></div><div class="pf est"><span class="pk">' + (d ? '할인 적용 예상가' : '12월 특별 할인') + '</span>' +
+    (d ? '<span class="pv mono">' + man(est) + '<small>만원</small></span>' : '<span class="pv ask">별도 문의</span>') + '</div></div>' +
+    '<div class="dline' + (d ? '' : ' mut') + '">' +
+    (d ? (d.p ? '기본 ' + man(d.b * 10000) + '만 + 선납지원 ' + man(d.p * 10000) + '만 = ' + man(tot) + '만 원 할인' : '기본 할인 ' + man(d.b * 10000) + '만 원 · 12월 18일 출고 기준') : '이번 프로모션 대상이 아닌 트림입니다 · 조건은 상담으로 안내드립니다') +
+    '</div>' +
+    '<div class="tfoot"><span class="dots">' + dots.map(k => sws(k)).join('') + '</span>' +
+    '<span class="avb"><i></i>출고 가능 ' + avb + '대</span>' +
+    (wait ? '<span class="avb off"><i></i>배정 대기 ' + wait + '대</span>' : '') +
+    '<span class="more">' + (open ? '접기' : '색상·견적') + '</span></div>';
+
+  out += '<div class="combos"' + (open ? '' : ' hidden') + '>' + grp.map(g =>
+    '<div class="crow">' + sws(g.e) +
+    '<span class="cn">' + (EX[g.e] ? EX[g.e].ko : '') + '<small>내장 ' + (IN[g.i] ? IN[g.i].ko : '') + '</small></span>' +
+    '<span class="cv' + (g.avail ? '' : ' off') + '">' + (g.avail ? '즉시 출고 ' + g.avail + '대' : '배정 대기') + '</span>' +
+    (g.avail ? '<button class="cq" data-t="' + t.id + '" data-e="' + g.e + '" data-i="' + g.i + '">견적</button>' : '') +
+    '</div>').join('') +
+    '<div class="cfoot"><button class="callin" data-t="' + t.id + '">이 트림으로 현금 견적서<small>보기 →</small></button></div></div></article>';
+  return out;
+}
+
+function renderStock() {
+  const host = $('#stock-list');
+  let out = '', shownAvail = 0, shownWait = 0, shownTrim = 0;
+  P.models.forEach(m => {
+    if (F.model !== 'all' && F.model !== m.code) return;
+    const trims = P.trims.filter(t => t.m === m.code && (!F.avail || t.avail > 0));
+    if (!trims.length) return;
+    const a = trims.reduce((x, t) => x + t.avail, 0);
+    shownAvail += a; shownWait += trims.reduce((x, t) => x + t.assigned, 0); shownTrim += trims.length;
+    out += '<div class="model"><div class="model-h"><span class="m">' + m.code + '</span>' +
+      '<span class="mt">' + trims.length + '개 트림</span>' +
+      '<span class="mc">출고 가능 <i>' + a + '</i>대</span></div><div class="trims">' +
+      trims.map(trimCard).join('') + '</div></div>';
+  });
+  host.innerHTML = out || '<div class="empty">조건에 맞는 재고가 없습니다. 다른 모델을 선택해 보세요.</div>';
+  $('#stock-sum').textContent = shownTrim + '개 트림 · ' + (F.avail ? '출고 가능 ' + shownAvail + '대' : '전체 ' + (shownAvail + shownWait) + '대');
+}
+
+$('#stock-list').addEventListener('click', e => {
+  const q = e.target.closest('.cq');
+  if (q) {
+    e.stopPropagation();
+    pick(q.dataset.t, q.dataset.e, q.dataset.i);
+    show('quote');
+    setTimeout(() => $('#receipt').scrollIntoView({ block: 'center', behavior: 'smooth' }), 60);
+    return;
+  }
+  const c = e.target.closest('.callin');
+  if (c) { pick(c.dataset.t, '', ''); show('quote'); setTimeout(() => $('#receipt').scrollIntoView({ block: 'center', behavior: 'smooth' }), 60); return; }
+  const head = e.target.closest('.th');
+  if (head) {
+    const art = head.closest('.trim');
+    const id = art.dataset.id;
+    const open = !OPEN.has(id);
+    if (open) OPEN.add(id); else OPEN.delete(id);
+    art.classList.toggle('on', open);
+    $('.combos', art).hidden = !open;
+    $('.more', art).textContent = open ? '접기' : '색상·견적';
+  }
+});
+
+$('#only-avail').onclick = () => {
+  F.avail = !F.avail;
+  $('#only-avail').querySelector('.sw').classList.toggle('on', F.avail);
+  $('#only-avail').setAttribute('aria-pressed', F.avail ? 'true' : 'false');
+  renderModelChips(); renderStock();
+};
+
+/* ---------- colors ---------- */
+let colorMode = 'ext';
+function renderColors() {
+  const table = colorMode === 'ext' ? EX : IN;
+  const keys = Object.keys(table).sort((a, b) => table[b].avail - table[a].avail || table[b].n - table[a].n);
+  $('#color-title').textContent = colorMode === 'ext' ? 'Exterior · 외장' : 'Interior · 내장';
+  $('#color-sum').textContent = keys.length + '종 · 출고 가능 ' + keys.reduce((a, k) => a + table[k].avail, 0) + '대';
+  $('#ext-n').textContent = Object.keys(EX).length;
+  $('#int-n').textContent = Object.keys(IN).length;
+  $$('#f-color .chip').forEach(c => c.classList.toggle('on', c.dataset.c === colorMode));
+  $('#color-list').innerHTML = keys.map(k => {
+    const c = table[k];
+    return '<div class="ccard"><div class="top">' + sws(k, 'lg', table) +
+      '<div style="min-width:0"><div class="cn2">' + c.ko + '</div><div class="en">' + c.en + '</div></div></div>' +
+      '<div class="mdl">' + c.models.join(' · ') + (c.tt ? ' · 투톤' : '') + '</div>' +
+      '<div class="foot"><span><b>' + c.avail + '</b>대 출고 가능</span><span>전체 ' + c.n + '대</span></div></div>';
+  }).join('');
+}
+$$('#f-color .chip').forEach(c => c.onclick = () => { colorMode = c.dataset.c; renderColors(); });
+
+/* ---------- quote ---------- */
+const Q = { trim: (PROMO.filter(t => t.avail > 0).sort((a, b) => b.avail - a.avail)[0] || P.trims[0]).id, e: '', i: '' };
+
+function fillTrimSelect() {
+  const sel = $('#q-trim');
+  sel.innerHTML = P.models.map(m => {
+    const opts = P.trims.filter(t => t.m === m.code).map(t =>
+      '<option value="' + t.id + '">' + t.m + ' · ' + t.name + (t.rate ? ' (' + t.rate + '%)' : '') + '</option>').join('');
+    return opts ? '<optgroup label="' + m.code + '">' + opts + '</optgroup>' : '';
+  }).join('');
+  sel.value = Q.trim;
+}
+function renderColorSel() {
+  const t = TR[Q.trim];
+  const host = $('#q-colors');
+  if (!t) { host.innerHTML = ''; return; }
+  const uniq = [], seen = {};
+  t.groups.forEach(g => { const k = g.e + '|' + g.i; if (!seen[k]) { seen[k] = 1; uniq.push(g); } });
+  host.innerHTML = '<button class="cch' + (!Q.e ? ' on' : '') + '" data-e="" data-i="">색상 미지정</button>' +
+    uniq.map(g => '<button class="cch' + (Q.e === g.e && Q.i === g.i ? ' on' : '') + '" data-e="' + g.e + '" data-i="' + g.i + '">' +
+      sws(g.e) + (EX[g.e] ? EX[g.e].ko : '') + '</button>').join('');
+  $$('button', host).forEach(b => b.onclick = () => {
+    Q.e = b.dataset.e; Q.i = b.dataset.i;
+    renderColorSel(); renderQuote();
+  });
+}
+function calc() {
+  const t = TR[Q.trim];
+  if (!t) return null;
+  const b = t.disc ? t.disc.b : 0, p = t.disc ? t.disc.p : 0;
+  const dsum = (b + p) * 10000, finalCar = t.price - dsum;
+  const tax = finalCar * 0.07;
+  const fee = Math.max(0, +$('#c-fee').value || 0) * 10000;
+  return { t: t, b: b, p: p, price: t.price, dsum: dsum, finalCar: finalCar, tax: tax, fee: fee, total: finalCar + tax + fee };
+}
+function renderQuote() {
+  const c = calc();
+  const host = $('#receipt');
+  if (!c) { host.innerHTML = '<div class="empty">트림을 선택해 주세요.</div>'; return; }
+  const t = c.t;
+  const colorLine = Q.e
+    ? (EX[Q.e] ? EX[Q.e].ko : '') + (IN[Q.i] ? ' / 내장 ' + IN[Q.i].ko : '')
+    : '색상 미지정 · 재고 색상 상담 가능';
+  host.innerHTML =
+    '<div class="rh"><span class="t">CASH QUOTE · 현금 견적서</span><span class="d">' + P.asOf.replace(/-/g, '.') + '</span></div>' +
+    '<div class="rsub">KCC오토리움 아우디 서초전시장 · 정진규 대리 · 010-6742-7178</div>' +
+    '<div class="rveh">' + t.m + ' ' + t.name + (t.rate ? ' <span class="tag">개소세 ' + t.rate + '%</span>' : '') +
+    '<small>' + colorLine + '</small></div>' +
+    '<div class="rline sum"><span class="k">공식 차량가</span><span class="v">' + won(c.price) + '</span></div>' +
+    (c.b ? '<div class="rline minus"><span class="k">기본 할인</span><span class="v">-' + won(c.b * 10000) + '</span></div>' : '') +
+    (c.p ? '<div class="rline minus"><span class="k">선납 지원</span><span class="v">-' + won(c.p * 10000) + '</span></div>' : '') +
+    (!c.b && !c.p ? '<div class="rline"><span class="k" style="color:#8E8E99">12월 특별 할인</span><span class="v" style="color:#BFBFC7;font-size:12px">별도 문의</span></div>' : '') +
+    '<div class="rline sum" style="border-top:1px solid #2A2A33"><span class="k"><b style="color:#fff">최종 차량가</b></span><span class="v">' + won(c.finalCar) + '</span></div>' +
+    '<div class="rline"><span class="k">취득세 <span class="sub">7% 예상 · 최종 차량가 기준</span></span><span class="v">' + won(c.tax) + '</span></div>' +
+    '<div class="rline"><span class="k">부대비용 · 공채</span><span class="v">' + won(c.fee) + '</span></div>' +
+    '<div class="rtotal"><span class="k">총 현금 예상가</span><span class="v">' + won(c.total) + '<small>원</small></span></div>';
+}
+function pick(id, e, i) {
+  Q.trim = id; Q.e = e || ''; Q.i = i || '';
+  $('#q-trim').value = id;
+  renderColorSel(); renderQuote();
+}
+$('#q-trim').onchange = e => { Q.trim = e.target.value; Q.e = ''; Q.i = ''; renderColorSel(); renderQuote(); };
+$('#c-fee').oninput = renderQuote;
+
+/* ---------- quote text ---------- */
+function quoteText() {
+  const c = calc();
+  if (!c) return '';
+  const t = c.t, L = [];
+  L.push('[KCC오토리움 아우디 서초전시장] 현금 견적서');
+  L.push(P.asOf.replace(/-/g, '.') + ' 기준 · 정진규 대리 010-6742-7178');
+  L.push('');
+  L.push('■ 차량 : 아우디 ' + t.m + ' ' + t.name + (t.rate ? ' (개소세 ' + t.rate + '%)' : ''));
+  L.push('■ 색상 : ' + (Q.e ? (EX[Q.e] ? EX[Q.e].ko : '') + (IN[Q.i] ? ' / 내장 ' + IN[Q.i].ko : '') : '미지정'));
+  L.push('');
+  L.push('· 공식 차량가 : ' + won(c.price) + '원');
+  if (c.b) L.push('· 기본 할인 : -' + won(c.b * 10000) + '원');
+  if (c.p) L.push('· 선납 지원 : -' + won(c.p * 10000) + '원');
+  if (!c.b && !c.p) L.push('· 12월 특별 할인 : 별도 문의');
+  L.push('▶ 최종 차량가 : ' + won(c.finalCar) + '원' + (c.dsum ? ' (총 ' + won(c.dsum) + '원 할인)' : ''));
+  L.push('· 취득세(7% 예상) : ' + won(c.tax) + '원');
+  L.push('· 부대비용·공채 : ' + won(c.fee) + '원');
+  L.push('▶ 총 현금 예상가 : ' + won(c.total) + '원');
+  L.push('');
+  L.push('※ 12월 프로모션은 12월 18일 출고 기준이며 조기 마감될 수 있습니다.');
+  L.push('※ 취득세·부대비용은 예상치이며 등록 조건에 따라 달라집니다.');
+  return L.join('\n');
+}
+
+function openTextSheet(txt) {
+  const wrap = document.createElement('div');
+  wrap.style.cssText = 'position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.72);display:flex;align-items:flex-end';
+  wrap.innerHTML = '<div style="width:100%;max-height:88vh;overflow:auto;background:#141418;border-top:1px solid #2E2E37;border-radius:16px 16px 0 0;padding:14px 14px calc(16px + env(safe-area-inset-bottom))">' +
+    '<div style="display:flex;align-items:center;gap:8px;margin-bottom:9px"><b style="font-size:13px">견적 내용</b>' +
+    '<button class="x" style="margin-left:auto;color:#8E8E99;font-size:12px;padding:4px 6px">닫기</button></div>' +
+    '<textarea readonly style="width:100%;height:44vh;background:#0B0B0E;color:#ECECEF;border:1px solid #2E2E37;border-radius:10px;padding:10px;font-family:JetBrains Mono,monospace;font-size:12px;line-height:1.7;user-select:text;-webkit-user-select:text"></textarea>' +
+    '<div style="display:flex;gap:8px;margin-top:10px"><button class="cp" style="flex:1;border:1px solid #2E2E37;border-radius:10px;padding:11px;font-size:13px;color:#ECECEF;background:#1B1B22">복사하기</button></div>' +
+    '<p style="font-size:11px;color:#8E8E99;margin:9px 2px 0;line-height:1.6">길게 눌러 전체 선택한 뒤 복사하시거나 위 <b>복사하기</b>를 누르세요. 카카오톡에 그대로 붙여넣을 수 있습니다.</p></div>';
+  document.body.appendChild(wrap);
+  const ta = wrap.querySelector('textarea');
+  ta.value = txt;
+  const close = () => wrap.remove();
+  wrap.querySelector('.x').onclick = close;
+  wrap.querySelector('.cp').onclick = () => {
+    try { ta.focus(); ta.select(); const ok = document.execCommand('copy'); toast(ok ? '복사되었습니다' : '텍스트를 길게 눌러 복사해 주세요'); }
+    catch (e) { toast('텍스트를 길게 눌러 복사해 주세요'); }
+  };
+  wrap.onclick = e => { if (e.target === wrap) close(); };
+  setTimeout(() => { try { ta.focus(); ta.setSelectionRange(0, txt.length); } catch (e) {} }, 60);
+}
+$('#copy-quote').onclick = () => openTextSheet(quoteText());
+
+/* ---------- toast ---------- */
+let ttm = null;
+function toast(m) { const el = $('#toast'); el.textContent = m; el.classList.add('on'); clearTimeout(ttm); ttm = setTimeout(() => el.classList.remove('on'), 1800); }
+
+/* ---------- boot ---------- */
+renderModelChips(); renderStock(); renderColors(); fillTrimSelect(); renderColorSel(); renderQuote();
+</script>
+</body>
+</html>
